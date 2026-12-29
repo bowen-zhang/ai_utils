@@ -16,9 +16,9 @@ class RateLimiter(agent.AiAgent):
     def ready(self) -> bool:
         return self._acquire_rate_limit(block=False)
     
-    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None) -> str:
+    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None, attachments: list[str] | None = None) -> str:
         self._acquire_rate_limit(block=True)
-        return self._inner.generate(prompt, system_instruction=system_instruction, skills=skills)
+        return self._inner.generate(prompt, system_instruction=system_instruction, skills=skills, attachments=attachments)
 
     def generate_proto(
         self,
@@ -26,14 +26,16 @@ class RateLimiter(agent.AiAgent):
         output_proto_class: type,
         prompt: str,
         system_instruction: str | None = None,
-        skills: list[str] | None = None) -> Any:
+        skills: list[str] | None = None,
+        attachments: list[str] | None = None) -> Any:
         self._acquire_rate_limit(block=True)
         return self._inner.generate_proto(
             output_proto_model=output_proto_model,
             output_proto_class=output_proto_class,
             prompt=prompt,
             system_instruction=system_instruction,
-            skills=skills
+            skills=skills,
+            attachments=attachments
         )
 
     def _acquire_rate_limit(self, block: bool = True) -> bool:

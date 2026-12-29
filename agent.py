@@ -10,7 +10,7 @@ class AiAgent(ABC):
         return True
 
     @abstractmethod
-    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None) -> str:
+    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None, attachments: list[str] | None = None) -> str:
         raise NotImplementedError
 
     @abstractmethod
@@ -20,7 +20,8 @@ class AiAgent(ABC):
         output_proto_class: type,
         prompt: str,
         system_instruction: str | None = None,
-        skills: list[str] | None = None) -> Any:
+        skills: list[str] | None = None,
+        attachments: list[str] | None = None) -> Any:
         raise NotImplementedError
 
 

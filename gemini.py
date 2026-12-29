@@ -11,11 +11,11 @@ class Gemini(agent.AiAgent):
         self._client = genai.Client(api_key=api_key)
         self._model = model
 
-    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None) -> str:
-        contents = self._build_contents(prompt, system_instruction, skills)
+    def generate(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None, attachments: list[str] | None = None) -> str:
+        contents = self._build_contents(prompt, system_instruction, skills, attachments)
         response = self._client.models.generate_content(
             model=self._model,
-            contents=contents                
+            contents=contents
         )
         return response.text
 
@@ -25,8 +25,9 @@ class Gemini(agent.AiAgent):
         output_proto_class: type,
         prompt: str,
         system_instruction: str | None = None,
-        skills: list[str] | None = None) -> Any:
-        contents = self._build_contents(prompt, system_instruction, skills)
+        skills: list[str] | None = None,
+        attachments: list[str] | None = None) -> Any:
+        contents = self._build_contents(prompt, system_instruction, skills, attachments)
         response = self._client.models.generate_content(
             model=self._model,
             contents=contents,
@@ -38,7 +39,7 @@ class Gemini(agent.AiAgent):
         )
         return output_proto_class.from_json(response.text)
 
-    def _build_contents(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None) -> str:
+    def _build_contents(self, prompt: str, system_instruction: str | None = None, skills: list[str] | None = None, attachments: list[str] | None = None) -> str:
         parts = []
         if system_instruction:
             parts.append(system_instruction)
@@ -46,7 +47,9 @@ class Gemini(agent.AiAgent):
             skill_text = "\n".join(f"- {skill}" for skill in skills if skill)
             if skill_text:
                 parts.append(f"Skills:\n{skill_text}")
-
+        for path in (attachments or []):
+            with open(path, "r", encoding="utf-8") as f:
+                parts.append(f"--- Attachment: {path} ---\n{f.read()}")
         parts.append(prompt)
 
         return "\n\n".join(parts).strip()
